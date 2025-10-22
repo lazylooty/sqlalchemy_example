@@ -1,5 +1,5 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session, sessionmaker, DeclarativeBase
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from typing import Annotated, Generator
 
@@ -20,7 +20,7 @@ psycopg2_engine = create_engine(
     # max_overflow = 10
 )
 
-asyncpg_engine = create_engine(
+asyncpg_engine = create_async_engine(
     settings.DB_URL_asyncpg,
     echo = True,
     # pool_size = 0, # Без ограничения на подключения
@@ -48,23 +48,26 @@ SyncSessionLocal = sessionmaker(
     # Необязательно.
 )
 
-# AsyncSessionLocal = async_sessionmaker(
-#     bind=asyncpg_engine,
-#     autoflush=False,
-#     expire_on_commit=False,
-#     # class_=AsyncSession # Явно указать, что это aсинхронная сессия.
-#     # Необязательно.
-# )
+AsyncSessionLocal = async_sessionmaker(
+    bind=asyncpg_engine,
+    autoflush=False,
+    expire_on_commit=False,
+    # class_=AsyncSession # Явно указать, что это aсинхронная сессия.
+    # Необязательно.
+)
 
 # Так же можно использовать sessionmaker вместо async_sessionmaker
 # для создания асинхронной сессии
 
-AsyncSessionLocal = sessionmaker(
-    bind=asyncpg_engine,
-    autoflush=False,
-    expire_on_commit=False,
-    class_=AsyncSession # -----Обязательно!------ 
-    # Иначе создастся синхронная фабрика сессий
-    # и при попытке выполнения любых операций, которые используют движок, 
-    # будут выдаваться ошибки и ничего не будет работать.
-)
+# AsyncSessionLocal = sessionmaker(
+#     bind=asyncpg_engine,
+#     autoflush=False,
+#     expire_on_commit=False,
+#     class_=AsyncSession # -----Обязательно!------ 
+#     # Иначе создастся синхронная фабрика сессий
+#     # и при попытке выполнения любых операций, которые используют движок, 
+#     # будут выдаваться ошибки и ничего не будет работать.
+# )
+
+class Base(DeclarativeBase):
+    pass
