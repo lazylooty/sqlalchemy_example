@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, String
 from sqlalchemy.orm import Session, sessionmaker, DeclarativeBase
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from typing import Annotated, Generator
@@ -69,5 +69,10 @@ AsyncSessionLocal = async_sessionmaker(
 #     # будут выдаваться ошибки и ничего не будет работать.
 # )
 
+#  Создание type alias для создания псевдонима типа c дополнительными метаданными
+str_256 = Annotated[str, 256]
+
 class Base(DeclarativeBase):
-    pass
+    type_annotation_map = {
+        str_256: String(256)
+    }
